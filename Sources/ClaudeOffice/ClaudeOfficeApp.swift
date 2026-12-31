@@ -1,0 +1,44 @@
+import SwiftUI
+
+@main
+struct ClaudeOfficeApp: App {
+    @State private var office: Office
+
+    init() {
+        let office = Office()
+        office.open()
+        _office = State(initialValue: office)
+    }
+
+    var body: some Scene {
+        MenuBarExtra {
+            OfficeView(office: office)
+        } label: {
+            MenuBarLabel(office: office)
+        }
+        .menuBarExtraStyle(.window)
+    }
+}
+
+struct MenuBarLabel: View {
+    let office: Office
+
+    var body: some View {
+        let waiting = office.desks.count(.needsYou) + office.desks.count(.done)
+        Image(nsImage: avatar)
+            .accessibilityLabel("Claude Office")
+        if waiting > 0 {
+            Text("\(waiting)")
+        }
+    }
+
+    private var avatar: NSImage {
+        let desk = office.desks.mostUrgent
+        let mood = desk?.mood ?? .asleep
+        let frames = Sprite.frames(for: mood)
+        let still = mood == .asleep || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let sprite = frames[still ? 0 : office.menuBarFrame % frames.count]
+        let colour = desk.map { BodyColour.forProject($0.session.cwd) } ?? BodyColour.all[0]
+        return NSImage(cgImage: sprite.image(body: colour), size: NSSize(width: 18, height: 18))
+    }
+}
