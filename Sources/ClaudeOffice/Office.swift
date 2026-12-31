@@ -7,6 +7,7 @@ final class Office {
     private(set) var frame = 0
     // redrawing the menu bar is the priciest thing we do, so it moves at half speed
     private(set) var menuBarFrame = 0
+    private(set) var notificationsOff = false
 
     @ObservationIgnored private let notifier = Notifier()
     @ObservationIgnored private let watcher = Watcher()
@@ -39,6 +40,10 @@ final class Office {
         desks.markSeen(desk.id)
         notifier.clear(desk.id)
         Task { await Terminal.show(desk.session) }
+    }
+
+    func checkNotifications() async {
+        notificationsOff = await notifier.isOff()
     }
 
     func copyResumeCommand(_ desk: Desk) {

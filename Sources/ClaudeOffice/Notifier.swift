@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import UserNotifications
 
 @MainActor
@@ -12,6 +12,16 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     func start() {
         center?.delegate = self
         Task { _ = try? await center?.requestAuthorization(options: [.alert, .sound]) }
+    }
+
+    func isOff() async -> Bool {
+        await center?.notificationSettings().authorizationStatus == .denied
+    }
+
+    static func openSettings() {
+        let id = Bundle.main.bundleIdentifier ?? ""
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") else { return }
+        NSWorkspace.shared.open(url)
     }
 
     func send(title: String, body: String, for session: LiveSession) {

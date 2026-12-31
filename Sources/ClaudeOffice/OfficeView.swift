@@ -16,6 +16,8 @@ struct PixelArt: View {
 struct OfficeView: View {
     let office: Office
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openWindow) private var openWindow
+    @State private var opensAtLogin = LoginItem.isOn
 
     private static let columns = 3
     static let tileWidth: CGFloat = 132
@@ -45,16 +47,47 @@ struct OfficeView: View {
                 }
             }
             Divider()
-            HStack {
+            if office.notificationsOff {
+                HStack {
+                    Text("Notifications are off")
+                    Spacer()
+                    Button("Turn On…") { Notifier.openSettings() }
+                }
+                .font(.callout)
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+            }
+            HStack(spacing: 12) {
                 Text(summary).foregroundStyle(.secondary)
                 Spacer()
-                Button("Quit") { NSApp.terminate(nil) }.buttonStyle(.plain)
+                Button("Journal") {
+                    openWindow(id: LibraryWindow.id)
+                    NSApp.activate()
+                }
+                .buttonStyle(.plain)
+                Menu {
+                    Toggle("Open at Login", isOn: $opensAtLogin)
+                    Divider()
+                    Button("Quit Claude Office") { NSApp.terminate(nil) }
+                } label: {
+                    Image(systemName: "gearshape").accessibilityLabel("Settings")
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
             }
             .font(.callout)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
         }
         .frame(width: Self.tileWidth * CGFloat(Self.columns))
+        .task { await office.checkNotifications() }
+        .onChange(of: opensAtLogin) { _, on in
+            LoginItem.set(on)
+            // macos can say no, so show what really happened
+            opensAtLogin = LoginItem.isOn
+        }
     }
 
     private var emptyOffice: some View {
