@@ -20,8 +20,10 @@ struct LiveSession: Decodable, Equatable, Identifiable {
     var statusDate: Date { Self.date(statusUpdatedAt ?? startedAt) }
     var promptDate: Date? { promptedAt.map(Self.date) }
 
-    var resumeCommand: String {
-        let folder = cwd.replacingOccurrences(of: "'", with: "'\\''")
+    var resumeCommand: String { Self.resumeCommand(folder: cwd, sessionId: sessionId) }
+
+    static func resumeCommand(folder: String, sessionId: String) -> String {
+        let folder = folder.replacingOccurrences(of: "'", with: "'\\''")
         return "cd '\(folder)' && claude --resume \(sessionId)"
     }
 
