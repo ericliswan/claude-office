@@ -14,6 +14,11 @@ final class Office {
     // shorter turns than this arent worth a ping, youre probably still there
     private static let longTurn: TimeInterval = 30
 
+    init(desks: Desks = Desks(), frame: Int = 0) {
+        self.desks = desks
+        self.frame = frame
+    }
+
     func open() {
         notifier.onOpen = { [weak self] pid in
             guard let self, let desk = desks.all.first(where: { $0.id == pid }) else { return }
