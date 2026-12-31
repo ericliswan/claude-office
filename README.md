@@ -2,11 +2,13 @@
 
 A little macOS menu bar app that shows your Claude Code sessions as pixel avatars in an office, and keeps a journal of everything you've worked on.
 
-![Five avatars in an office, each doing a different kind of work](docs/office.png)
+[![A tour of the office, the menu bar panel, the journal and the stats](docs/showcase.gif)](docs/showcase.mp4)
 
-[Watch the 46-second video](docs/showcase.mp4). The sessions in it are made up.
+[Watch it with sound](docs/showcase.mp4). The sessions in it are made up.
 
 ## The office
+
+![Five avatars in an office, each doing a different kind of work](docs/office.png)
 
 Click the avatar in the menu bar to see every open session.
 
