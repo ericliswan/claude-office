@@ -20,7 +20,7 @@ Click the avatar in the menu bar to see every open session.
 | Holding a flag | It's done and you haven't looked yet |
 | Asleep | Nothing going on |
 
-The menu bar shows whichever session needs you most, plus a count of the ones waiting or done. Each project folder gets its own colour.
+The menu bar shows whichever session needs you most, plus a count of the ones waiting or done. Each project folder always gets the same colour. There are 8, so two projects can share one.
 
 Click an avatar to jump to its session. In Ghostty this goes to the exact tab. In other terminals it brings the app to the front. Right-click an avatar to copy its resume command.
 
