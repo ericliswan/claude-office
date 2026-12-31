@@ -103,6 +103,12 @@ enum Cast {
     }
 }
 
+// text gets drawn at the windows scale, so a normal one goes soft at 4k
+private final class SharpWindow: NSWindow {
+    var scale: CGFloat = 2
+    override var backingScaleFactor: CGFloat { scale }
+}
+
 /// Real views from the app as sharp pictures, ready to go in the video
 @MainActor final class Screen {
     let host: NSView
@@ -112,12 +118,14 @@ enum Cast {
     init(_ view: some View, size: CGSize?, scale: CGFloat) async throws {
         let host = NSHostingView(rootView: view.background(.background).environment(\.displayScale, scale))
         let size = size ?? host.fittingSize
-        window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+        let window = SharpWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+        window.scale = scale
         window.isReleasedWhenClosed = false
         window.appearance = NSAppearance(named: .aqua)
         window.contentView = host
         window.setContentSize(size)
         self.host = host
+        self.window = window
         self.scale = scale
         // lists fill themselves in a moment later
         try await Task.sleep(for: .milliseconds(400))

@@ -3,7 +3,8 @@ import AppKit
 
 /// Somewhere to draw 1 frame of the video, with 0,0 at the top left
 final class Stage {
-    static let width = 1920, height = 1080
+    // everything is placed as if its 1920 x 1080, then drawn at twice that so small text stays sharp
+    static let detail = 2, width = 1920 * detail, height = 1080 * detail
     let ctx: CGContext
     private var sprites: [String: CGImage] = [:]
 
@@ -13,10 +14,11 @@ final class Stage {
             space: CGColorSpace(name: CGColorSpace.sRGB)!,
             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!
         ctx.translateBy(x: 0, y: CGFloat(Self.height))
-        ctx.scaleBy(x: 1, y: -1)
+        ctx.scaleBy(x: CGFloat(Self.detail), y: -CGFloat(Self.detail))
     }
 
-    var pixels: Data { Data(bytes: ctx.data!, count: Self.width * Self.height * 4) }
+    // only good until the next draw
+    var pixels: Data { Data(bytesNoCopy: ctx.data!, count: ctx.bytesPerRow * Self.height, deallocator: .none) }
 
     func rect(_ x: Double, _ y: Double, _ w: Double, _ h: Double, _ colour: UInt32, _ alpha: Double = 1) {
         ctx.setFillColor(CGColor.hex(colour).copy(alpha: alpha)!)
@@ -74,6 +76,11 @@ final class Stage {
         ctx.setFillColor(CGColor.hex(colour).copy(alpha: alpha)!)
         ctx.fill(squares)
     }
+}
+
+extension CGImage {
+    /// How much room it takes up on the stage
+    var stageSize: CGSize { CGSize(width: width / Stage.detail, height: height / Stage.detail) }
 }
 
 /// Only has the letters the video uses. 7 rows, plus 2 more for the ones that hang down

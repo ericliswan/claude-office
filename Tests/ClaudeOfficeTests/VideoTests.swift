@@ -26,7 +26,7 @@ func video() async throws {
     let ffmpeg = Process(), pipe = Pipe()
     ffmpeg.executableURL = URL(filePath: "/usr/bin/env")
     ffmpeg.arguments = """
-        ffmpeg -v error -y -f rawvideo -pix_fmt bgra -s 1920x1080 -r 60 -i - -i \(sound.path) \
+        ffmpeg -v error -y -f rawvideo -pix_fmt bgra -s \(Stage.width)x\(Stage.height) -r 60 -i - -i \(sound.path) \
         -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p \
         -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
         -c:v libx264 -crf 18 -preset medium -c:a aac -b:a 160k -movflags +faststart -shortest
@@ -48,6 +48,9 @@ func video() async throws {
     static let length = 46.0
     // everything under here is the caption bar
     static let ground = 900.0
+
+    // the views are shown at double size already
+    private static let sharp = 2 * CGFloat(Stage.detail)
 
     let stage = Stage()
     private let panels, journals, terminals, bars, windowBars, banners: [CGImage]
@@ -77,36 +80,35 @@ func video() async throws {
 
     init() async throws {
         panels = try await [0, 1].asyncMap { frame in
-            try await Screen(OfficeView(office: Office(desks: Cast.desks(), frame: frame)), size: nil, scale: 2).picture()
+            try await Screen(OfficeView(office: Office(desks: Cast.desks(), frame: frame)), size: nil, scale: Self.sharp).picture()
         }
         bars = try await [false, true].asyncMap {
-            try await Screen(MenuBarStrip(office: Office(desks: Cast.desks(answered: $0))), size: nil, scale: 2).picture()
+            try await Screen(MenuBarStrip(office: Office(desks: Cast.desks(answered: $0))), size: nil, scale: Self.sharp).picture()
         }
         terminals = try await [TerminalWindow.Step.elsewhere, .asking, .answered].asyncMap {
-            try await Screen(TerminalWindow(step: $0), size: nil, scale: 2).picture()
+            try await Screen(TerminalWindow(step: $0), size: nil, scale: Self.sharp).picture()
         }
-        windowBars = try await [0, 1].asyncMap { try await Screen(WindowBar(selected: $0), size: nil, scale: 2).picture() }
+        windowBars = try await [0, 1].asyncMap { try await Screen(WindowBar(selected: $0), size: nil, scale: Self.sharp).picture() }
         banners = try await [
             NotificationBanner(title: "Show the next three buses needs you", text: "Waiting for you"),
             NotificationBanner(title: "Sort sightings by season", text: "Done after 4m in bird-log"),
-        ].asyncMap { try await Screen($0, size: nil, scale: 2).picture() }
+        ].asyncMap { try await Screen($0, size: nil, scale: Self.sharp).picture() }
 
         let library = Library(sessions: Cast.journal())
-        let screen = try await Screen(JournalView(library: library, office: Office()), size: CGSize(width: 800, height: 350), scale: 2)
+        let screen = try await Screen(JournalView(library: library, office: Office()), size: CGSize(width: 800, height: 350), scale: Self.sharp)
         var pictures = [try screen.picture()]
         for letter in "duck" {
             try await screen.type(String(letter))
             pictures.append(try screen.picture())
         }
         journals = pictures
-        stats = try await Screen(StatsView(sessions: library.sessions), size: CGSize(width: 800, height: 798), scale: 2).picture()
+        stats = try await Screen(StatsView(sessions: library.sessions), size: CGSize(width: 800, height: 798), scale: Self.sharp).picture()
         let bitmap = NSBitmapImageRep(cgImage: stats)
         quietDays = (0..<182).map { day in
-            let colour = bitmap.colorAt(x: 62 + day / 7 * 32, y: 142 + day % 7 * 32)
+            let colour = bitmap.colorAt(x: (62 + day / 7 * 32) * Stage.detail, y: (142 + day % 7 * 32) * Stage.detail)
             return (colour?.saturationComponent ?? 0) < 0.05
         }
     }
-
 
     private func ease(_ t: Double, _ from: Double, _ to: Double) -> Double {
         let x = min(1, max(0, (t - from) / (to - from)))
@@ -127,7 +129,6 @@ func video() async throws {
         let x = (t - from) / 0.36
         return (0...1).contains(x) ? 4 * x * (1 - x) * height : 0
     }
-
 
     private struct Camera { var x, scale, floor: Double }
 
@@ -235,7 +236,6 @@ func video() async throws {
         stage.text(label, x: x, y: camera.floor.rounded() - 13 * unit, scale: 6, colour, centred: true, alpha: shown)
     }
 
-
     private func terminals(at t: Double) {
         let camera = camera(at: t)
         for i in 0..<6 {
@@ -263,10 +263,11 @@ func video() async throws {
         }
     }
 
-
     private func card(_ rect: CGRect, radius: Double, _ draw: () -> Void) {
         stage.ctx.saveGState()
-        stage.ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 36, color: CGColor(gray: 0, alpha: 0.35))
+        // shadows ignore the scale of the drawing
+        let detail = Double(Stage.detail)
+        stage.ctx.setShadow(offset: CGSize(width: 0, height: -12 * detail), blur: 36 * detail, color: CGColor(gray: 0, alpha: 0.35))
         stage.ctx.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
         stage.ctx.setFillColor(CGColor(gray: 1, alpha: 1))
         stage.ctx.fillPath()
@@ -275,12 +276,12 @@ func video() async throws {
     }
 
     private func place(_ image: CGImage, _ x: Double, _ y: Double) {
-        stage.image(image, CGRect(x: x.rounded(), y: y.rounded(), width: Double(image.width), height: Double(image.height)))
+        stage.image(image, CGRect(origin: CGPoint(x: x.rounded(), y: y.rounded()), size: image.stageSize))
     }
 
     private func banner(_ number: Int, from: Double, to: Double, at t: Double) {
         guard t > from, t < to + 0.4 else { return }
-        let image = banners[number], w = Double(image.width), h = Double(image.height)
+        let image = banners[number], w = image.stageSize.width, h = image.stageSize.height
         let x = 1920 - (w + 36) * (settle(t, from, from + 0.5) - ease(t, to, to + 0.4)), y = 36.0
         card(CGRect(x: x.rounded(), y: y, width: w, height: h), radius: 28) { place(image, x, y) }
     }
@@ -296,7 +297,7 @@ func video() async throws {
             let step = t < Self.visits + 0.15 ? 0 : t < Self.answers ? 1 : 2
             let lift = step > 0 ? hop(t, Self.visits + 0.15, 18) : 0
             let image = terminals[step]
-            card(CGRect(x: 260, y: (y - lift).rounded(), width: Double(image.width), height: Double(image.height)), radius: 22) {
+            card(CGRect(x: 260, y: (y - lift).rounded(), width: image.stageSize.width, height: image.stageSize.height), radius: 22) {
                 place(image, 260, y - lift)
             }
         }
@@ -313,7 +314,7 @@ func video() async throws {
             stage.ctx.setAlpha(part * (1 - gone))
             stage.ctx.beginTransparencyLayer(auxiliaryInfo: nil)
             let y = Self.panelAt.y - 20 * (1 - part)
-            card(CGRect(x: Self.panelAt.x, y: y.rounded(), width: Double(image.width), height: Double(image.height)), radius: 20) {
+            card(CGRect(x: Self.panelAt.x, y: y.rounded(), width: image.stageSize.width, height: image.stageSize.height), radius: 20) {
                 place(image, Self.panelAt.x, y)
             }
             stage.ctx.endTransparencyLayer()
@@ -417,7 +418,6 @@ func video() async throws {
             stage.text(String(caption.text.prefix(letters)), x: left, y: 954, scale: 9, 0xFFF6E4)
         }
     }
-
 
     static func sound() -> Sound {
         var sound = Sound(seconds: length)
