@@ -9,6 +9,7 @@ final class Office {
     private(set) var menuBarFrame = 0
 
     @ObservationIgnored private let notifier = Notifier()
+    @ObservationIgnored private let watcher = Watcher()
     // shorter turns than this arent worth a ping, youre probably still there
     private static let longTurn: TimeInterval = 30
 
@@ -46,7 +47,10 @@ final class Office {
     }
 
     private func checkIn() async {
-        let events = desks.update(with: LiveSession.loadAll())
+        let sessions = LiveSession.loadAll()
+        let doing = await watcher.look(at: sessions.filter { $0.status == "busy" }.map(\.sessionId))
+        let events = desks.update(with: sessions)
+        desks.update(doing: doing)
 
         var looking: Int32?
         if desks.count(.done) > 0, let tty = await Terminal.focusedTTY() {

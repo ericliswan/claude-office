@@ -8,6 +8,7 @@ enum Mood: Int, CaseIterable {
 struct Desk: Identifiable, Equatable {
     var session: LiveSession
     var mood: Mood
+    var doing = Doing()
 
     var id: Int32 { session.id }
 
@@ -51,6 +52,12 @@ struct Desks {
     mutating func markSeen(_ id: Int32) {
         guard let index = all.firstIndex(where: { $0.id == id }), all[index].mood == .done else { return }
         all[index].mood = .asleep
+    }
+
+    mutating func update(doing: [String: Doing]) {
+        for index in all.indices {
+            all[index].doing = doing[all[index].session.sessionId] ?? Doing()
+        }
     }
 
     private static func mood(for session: LiveSession, before: Mood?) -> Mood {
