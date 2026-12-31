@@ -4,8 +4,6 @@ A little macOS menu bar app that shows your Claude Code sessions as pixel avatar
 
 https://github.com/user-attachments/assets/4f24d29c-e2b0-429e-929c-791cb0d877e2
 
-The sessions in the video are made up.
-
 ## The office
 
 ![Five avatars in an office, each doing a different kind of work](docs/office.png)
