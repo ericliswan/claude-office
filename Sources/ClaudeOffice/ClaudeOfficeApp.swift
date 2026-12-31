@@ -35,7 +35,7 @@ struct MenuBarLabel: View {
     private var avatar: NSImage {
         let desk = office.desks.mostUrgent
         let mood = desk?.mood ?? .asleep
-        let frames = Sprite.frames(for: mood)
+        let frames = Sprite.frames(for: mood, desk?.doing.activity ?? .editing)
         let still = mood == .asleep || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         let sprite = frames[still ? 0 : office.menuBarFrame % frames.count]
         let colour = desk.map { BodyColour.forProject($0.session.cwd) } ?? BodyColour.all[0]

@@ -11,16 +11,30 @@ struct Sprite: Hashable {
         "L": 0x8F98A8, "l": 0x5F6878, "w": 0xDFF3FF, // laptop
         "P": 0x7A5A3C, "F": 0x4FB477, "f": 0x3A9160, // flag
         "!": 0xE5484D, "z": 0x8FA3C7,
+        "K": 0x23282F, "k": 0x3C444F, "T": 0x6BE38B, // terminal
+        "R": 0xA8433B, "p": 0xFBF6E9, "t": 0xB9AF9B, // book
+        "U": 0x4C8FD6, "u": 0x3A74B5, "N": 0x5DB36A, // globe
+        "D": 0x8A7F78, // thought dots
         "W": 0xF7F1E3, "C": 0x9FD3E8, "c": 0xFFFFFF, // window
         "G": 0x5B9E5A, "g": 0x437C46, "O": 0xB5673F, "o": 0x94512F, // plant
     ]
 
-    static func frames(for mood: Mood) -> [Sprite] {
+    static func frames(for mood: Mood, _ activity: Activity = .editing) -> [Sprite] {
         switch mood {
-        case .working: working
+        case .working: frames(for: activity)
         case .needsYou: needsYou
         case .done: done
         case .asleep: asleep
+        }
+    }
+
+    static func frames(for activity: Activity) -> [Sprite] {
+        switch activity {
+        case .thinking: thinking
+        case .editing: editing
+        case .running: running
+        case .reading: reading
+        case .browsing: browsing
         }
     }
 
@@ -72,7 +86,7 @@ extension CGColor {
 }
 
 extension Sprite {
-    static let working = [
+    static let editing = [
         Sprite(rows: [
             "................",
             "................",
@@ -107,6 +121,162 @@ extension Sprite {
             "...LLLLwwLLLL...",
             "...LLLLLLLLLL...",
             "..llllllllllll..",
+            "................",
+        ]),
+    ]
+
+    static let running = [
+        Sprite(rows: [
+            "................",
+            "................",
+            "................",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBEBBBBEBB...",
+            "...BBEBBBBEBB...",
+            ".BBBBBBBBBBBBBB.",
+            ".BKKKKKKKKKKKKB.",
+            ".BKTKKKKKKKKKKB.",
+            "..KKTKTTTTKKKK..",
+            "..KTKKKKKKKKKK..",
+            "..KKKKKKKKKKKK..",
+            "..kkkkkkkkkkkk..",
+            "................",
+        ]),
+        Sprite(rows: [
+            "................",
+            "................",
+            "................",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBEBBBBEBB...",
+            "...BBEBBBBEBB...",
+            ".BBBBBBBBBBBBBB.",
+            ".BKKKKKKKKKKKKB.",
+            ".BKTKTTTTKKKKKB.",
+            "..KKKKKKKKKKKK..",
+            "..KTKTTKTTTKKK..",
+            "..KKKKKKKKKKKK..",
+            "..kkkkkkkkkkkk..",
+            "................",
+        ]),
+    ]
+
+    static let reading = [
+        Sprite(rows: [
+            "................",
+            "................",
+            "................",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBEBBBBEBB...",
+            "...BBEBBBBEBB...",
+            ".BRppppRRppppRB.",
+            ".BRpttppppttpRB.",
+            "..RppppttppppR..",
+            "..RpttppppttpR..",
+            "..RppppttppppR..",
+            "..RRRRRRRRRRRR..",
+            "................",
+        ]),
+        Sprite(rows: [
+            "................",
+            "................",
+            "................",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBEBBBBEBB...",
+            "...BBEBBBBEBB...",
+            ".BRppppRpppppRB.",
+            ".BRpttppptttpRB.",
+            "..RpppptpppppR..",
+            "..RpttppptttpR..",
+            "..RpppptpppppR..",
+            "..RRRRRRRRRRRR..",
+            "................",
+        ]),
+    ]
+
+    static let browsing = [
+        Sprite(rows: [
+            "................",
+            "................",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBEBBBBEBB...",
+            "...BBEBBBBEBB...",
+            "...BBBBBBBBBB...",
+            ".BBBBBUUUUBBBBB.",
+            ".BBBUUNNUUUUBBB.",
+            "...BUNNNUUNUB...",
+            "....UUNNUNNN....",
+            "....UUUNUUNU....",
+            ".....uuuuuu.....",
+            "......uuuu......",
+            "................",
+        ]),
+        Sprite(rows: [
+            "................",
+            "................",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBEBBBBEBB...",
+            "...BBEBBBBEBB...",
+            "...BBBBBBBBBB...",
+            ".BBBBBUUUUBBBBB.",
+            ".BBBUUUUNNUUBBB.",
+            "...BNUUNNNUUB...",
+            "....NNUUNNUN....",
+            "....NUUUUNUU....",
+            ".....uuuuuu.....",
+            "......uuuu......",
+            "................",
+        ]),
+    ]
+
+    static let thinking = [
+        Sprite(rows: [
+            "........cccccc..",
+            ".......cccccccc.",
+            ".......cDcDcccc.",
+            "........cccccc..",
+            "..........cc....",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBEBBBBEBB...",
+            "...BBEBBBBEBB...",
+            "...BBBBBBBBBBBB.",
+            ".BBBBBBBBBBBBBB.",
+            ".BBBBBBBBBBB....",
+            "...SSSSSSSSSS...",
+            "...S.S....S.S...",
+            "...S.S....S.S...",
+            "................",
+        ]),
+        Sprite(rows: [
+            "........cccccc..",
+            ".......cccccccc.",
+            ".......cDcDcDcc.",
+            "........cccccc..",
+            "..........cc....",
+            "...BBBBBBBBBB...",
+            "...BBBBBBBBBB...",
+            "...BBBEBBBBEB...",
+            "...BBBEBBBBEB...",
+            "...BBBBBBBBBBBB.",
+            ".BBBBBBBBBBBBBB.",
+            ".BBBBBBBBBBB....",
+            "...SSSSSSSSSS...",
+            "...S.S....S.S...",
+            "...S.S....S.S...",
             "................",
         ]),
     ]

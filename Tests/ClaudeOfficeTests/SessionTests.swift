@@ -37,7 +37,7 @@ import Testing
 }
 
 @Test func spritesAre16x16WithKnownColours() {
-    let sprites = Mood.allCases.flatMap(Sprite.frames) + [.window, .plant]
+    let sprites = Mood.allCases.flatMap { Sprite.frames(for: $0) } + Activity.allCases.flatMap { Sprite.frames(for: $0) } + [.window, .plant]
     for sprite in sprites {
         #expect(sprite.rows.count == 16)
         for row in sprite.rows {
@@ -65,9 +65,21 @@ func snapshot() throws {
                 }
             }
         }
+        ForEach(0..<2, id: \.self) { frame in
+            HStack(spacing: 0) {
+                ForEach(Array(Activity.allCases.enumerated()), id: \.offset) { index, activity in
+                    let session = LiveSession(
+                        pid: Int32(index), sessionId: "abc", cwd: "/tmp/project-\(index)",
+                        startedAt: (Date().timeIntervalSince1970 - 250) * 1000, name: "\(activity)")
+                    DeskView(
+                        desk: Desk(session: session, mood: .working, doing: Doing(activity: activity, helpers: index == 1 ? 1 : index == 3 ? 4 : 0)),
+                        office: office, frame: frame, hasWindow: index.isMultiple(of: 2))
+                }
+            }
+        }
         OfficeView(office: office)
         HStack {
-            ForEach(BodyColour.all, id: \.self) { PixelArt(sprite: Sprite.working[0], colour: $0, size: 18) }
+            ForEach(BodyColour.all, id: \.self) { PixelArt(sprite: Sprite.editing[0], colour: $0, size: 18) }
         }
     }
     let renderer = ImageRenderer(content: sheet.background(.white))

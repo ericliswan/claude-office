@@ -86,7 +86,9 @@ struct DeskView: View {
     var body: some View {
         Button { office.visit(desk) } label: {
             VStack(spacing: 0) {
-                RoomTile(hasWindow: hasWindow)
+                RoomTile(hasWindow: hasWindow, hasPlant: helpers < 2)
+                    .overlay(alignment: .bottomLeading) { helper(1) }
+                    .overlay(alignment: .bottomTrailing) { helper(2) }
                     .overlay(alignment: .bottom) {
                         PixelArt(sprite: sprite, colour: BodyColour.forProject(desk.session.cwd), size: 64)
                             .padding(.bottom, 2)
@@ -121,8 +123,20 @@ struct DeskView: View {
         }
     }
 
+    private var helpers: Int { desk.mood == .working ? desk.doing.helpers : 0 }
+
+    // theres only room for 2, the text says how many there really are
+    @ViewBuilder private func helper(_ number: Int) -> some View {
+        if helpers >= number {
+            let frames = Sprite.editing
+            PixelArt(
+                sprite: frames[(frame + number) % frames.count],
+                colour: BodyColour.forProject(desk.session.cwd), size: 32)
+        }
+    }
+
     private var sprite: Sprite {
-        let frames = Sprite.frames(for: desk.mood)
+        let frames = Sprite.frames(for: desk.mood, desk.doing.activity)
         // sleeping at full speed looks like panting
         let step = desk.mood == .asleep ? frame / 3 : frame
         return frames[step % frames.count]
@@ -131,7 +145,8 @@ struct DeskView: View {
     private func status(at now: Date) -> String {
         let time = Office.length(now.timeIntervalSince(desk.since))
         return switch desk.mood {
-        case .working: "working for \(time)"
+        case .working where helpers > 0: "\(helpers) \(helpers == 1 ? "helper" : "helpers"), \(time)"
+        case .working: "\(desk.doing.activity), \(time)"
         case .needsYou: "needs you, \(time)"
         case .done: "done \(time) ago"
         case .asleep: "asleep for \(time)"
@@ -141,13 +156,17 @@ struct DeskView: View {
 
 struct RoomTile: View {
     let hasWindow: Bool
+    var hasPlant = true
 
     var body: some View {
         VStack(spacing: 0) {
             Color(cgColor: .hex(0xE9D8BC))
                 .overlay(alignment: hasWindow ? .topLeading : .bottomTrailing) {
-                    PixelArt(sprite: hasWindow ? .window : .plant, size: hasWindow ? 48 : 32)
-                        .padding(hasWindow ? 8 : 0)
+                    if hasWindow {
+                        PixelArt(sprite: .window, size: 48).padding(8)
+                    } else if hasPlant {
+                        PixelArt(sprite: .plant, size: 32)
+                    }
                 }
             Color(cgColor: .hex(0xC9A57B)).frame(height: 4)
             Color(cgColor: .hex(0xA97F56)).frame(height: 24)
