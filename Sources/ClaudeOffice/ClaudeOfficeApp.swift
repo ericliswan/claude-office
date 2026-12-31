@@ -3,11 +3,15 @@ import SwiftUI
 @main
 struct ClaudeOfficeApp: App {
     @State private var office: Office
+    @State private var library: Library
 
     init() {
         let office = Office()
         office.open()
         _office = State(initialValue: office)
+        let library = Library()
+        library.open()
+        _library = State(initialValue: library)
     }
 
     var body: some Scene {
@@ -17,6 +21,13 @@ struct ClaudeOfficeApp: App {
             MenuBarLabel(office: office)
         }
         .menuBarExtraStyle(.window)
+
+        Window("Claude Office", id: LibraryWindow.id) {
+            LibraryWindow(library: library, office: office)
+        }
+        .defaultSize(width: 960, height: 680)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
     }
 }
 

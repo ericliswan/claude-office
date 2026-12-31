@@ -86,8 +86,6 @@ struct Journal: Codable, Equatable {
         for file in files { read(file, counted: &counted, calendar: calendar) }
     }
 
-    // MARK: history
-
     private struct HistoryLine: Decodable {
         var display: String
         var timestamp: Double
@@ -116,8 +114,6 @@ struct Journal: Codable, Equatable {
             sessions[id] = session
         }
     }
-
-    // MARK: transcripts
 
     private struct Transcript {
         var url: URL
