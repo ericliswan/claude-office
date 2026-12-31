@@ -2,9 +2,9 @@
 
 A little macOS menu bar app that shows your Claude Code sessions as pixel avatars in an office, and keeps a journal of everything you've worked on.
 
-[![A tour of the office, the menu bar panel, the journal and the stats](docs/showcase.gif)](docs/showcase.mp4)
+https://github.com/user-attachments/assets/4f24d29c-e2b0-429e-929c-791cb0d877e2
 
-[Watch it with sound](docs/showcase.mp4). The sessions in it are made up.
+The sessions in the video are made up.
 
 ## The office
 
@@ -80,7 +80,7 @@ Some extras are off unless you ask for them:
 |---|---|
 | `OFFICE_SNAPSHOT=/tmp/office.png swift test` | Draws every avatar to an image |
 | `OFFICE_WINDOWS=/tmp swift test` | Draws the journal and stats with made-up sessions |
-| `OFFICE_VIDEO=/tmp/showcase.mp4 swift test --filter video` | Makes the showcase video. Needs `ffmpeg` and takes about a minute |
+| `OFFICE_VIDEO=/tmp/showcase.mp4 swift test --filter video` | Makes the showcase video. Needs `ffmpeg` and takes about 4 minutes |
 | `OFFICE_REAL=1 swift test` | Reads your real sessions and prints how long it took |
 | `scripts/make-icon.sh` | Redraws the app icon |
 
