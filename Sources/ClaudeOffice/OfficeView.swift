@@ -47,6 +47,9 @@ struct OfficeView: View {
                 }
             }
             Divider()
+            if let usage = office.usage {
+                UsageView(usage: usage)
+            }
             if office.notificationsOff {
                 HStack {
                     Text("Notifications are off")

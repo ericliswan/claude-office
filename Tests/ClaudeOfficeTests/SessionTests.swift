@@ -77,7 +77,12 @@ func snapshot() throws {
                 }
             }
         }
-        OfficeView(office: office)
+        OfficeView(office: Office(usage: Usage(
+            savedAt: .now, fiveHour: Usage.Window(used: 42, resetsAt: .now + 7830),
+            week: Usage.Window(used: 8, resetsAt: .now + 300_000))))
+        OfficeView(office: Office(usage: Usage(
+            savedAt: .now - 4000, fiveHour: Usage.Window(used: 94, resetsAt: .now + 1230),
+            week: Usage.Window(used: 100, resetsAt: .now + 300_000))))
         HStack {
             ForEach(BodyColour.all, id: \.self) { PixelArt(sprite: Sprite.editing[0], colour: $0, size: 18) }
         }

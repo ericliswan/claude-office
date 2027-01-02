@@ -8,15 +8,17 @@ final class Office {
     // redrawing the menu bar is the priciest thing we do, so it moves at half speed
     private(set) var menuBarFrame = 0
     private(set) var notificationsOff = false
+    private(set) var usage: Usage?
 
     @ObservationIgnored private let notifier = Notifier()
     @ObservationIgnored private let watcher = Watcher()
     // shorter turns than this arent worth a ping, youre probably still there
     private static let longTurn: TimeInterval = 30
 
-    init(desks: Desks = Desks(), frame: Int = 0) {
+    init(desks: Desks = Desks(), frame: Int = 0, usage: Usage? = nil) {
         self.desks = desks
         self.frame = frame
+        self.usage = usage
     }
 
     func open() {
@@ -57,6 +59,9 @@ final class Office {
     }
 
     private func checkIn() async {
+        let latest = Usage.load()
+        if latest != usage { usage = latest }
+
         let sessions = LiveSession.loadAll()
         let doing = await watcher.look(at: sessions.filter { $0.status == "busy" }.map(\.sessionId))
         let events = desks.update(with: sessions)
