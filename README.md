@@ -28,6 +28,21 @@ Click an avatar to jump to its session. In Ghostty this goes to the exact tab. I
 
 The gear menu has Open at Login and Quit.
 
+## Plan limits
+
+The menu can also show how much of your 5-hour and weekly limits you've used, and when they reset. Claude Code only shares those numbers with its status line, so this needs a small script. Add this to `~/.claude/settings.json`, with the path to your copy of the repo:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "/path/to/claude-office/scripts/save-usage.sh"
+}
+```
+
+If you already have a status line script, keep it and have it pass the JSON it's given to `save-usage.sh` as well. The script prints nothing itself.
+
+The bars appear after Claude's next reply, and turn red at 90%. They only update while you're using Claude Code, so usage from elsewhere, like claude.ai, shows up the next time Claude Code replies. You need a Claude subscription, because API accounts don't have these limits.
+
 ## Notifications
 
 - You're always told when a session needs you.
@@ -66,6 +81,8 @@ Nothing is sent over the network. The app only reads from `~/.claude` and never 
 
 The journal is saved in `~/Library/Application Support/ClaudeOffice/journal.json`. It contains the text of your prompts, and only your user account can read it. Delete the file to clear the journal. The app will rebuild it from whatever Claude Code still has.
 
+If you set up plan limits, the script saves the percentages and reset times next to it in `usage.json`.
+
 ## Tests
 
 ```sh
@@ -88,7 +105,8 @@ Some extras are off unless you ask for them:
 |---|---|---|
 | Open sessions and their status | `~/.claude/sessions`, read once a second | `LiveSession.swift` |
 | What a session is doing | The end of its transcript in `~/.claude/projects` | `Activity.swift` |
+| Plan limits | Claude Code's status line, through `scripts/save-usage.sh` | `Usage.swift` |
 | Past prompts | `~/.claude/history.jsonl` | `Journal.swift` |
 | Titles, branches, pull requests and tokens | Transcripts in `~/.claude/projects` | `Journal.swift` |
 
-It needs no hooks. These file formats mostly aren't documented and could change in a Claude Code update.
+It needs no hooks, and everything except plan limits works without setup. These file formats mostly aren't documented and could change in a Claude Code update.
